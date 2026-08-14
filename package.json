@@ -1,0 +1,130 @@
+{
+  "name": "claude-commit-message",
+  "displayName": "Claude Commit Message",
+  "description": "Génère le message de commit avec Claude Code (remplace le bouton ✨ de Copilot)",
+  "version": "0.2.0",
+  "publisher": "local",
+  "license": "MIT",
+  "author": "Alexandre Da Costa",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Alexandredc/vscode-claude-commit-message.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Alexandredc/vscode-claude-commit-message/issues"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "SCM Providers"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "enabledApiProposals": [
+    "contribSourceControlInputBoxMenu"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeCommitMessage.generate",
+        "title": "Générer le message de commit (Claude)",
+        "category": "Claude",
+        "icon": "$(sparkle)"
+      }
+    ],
+    "menus": {
+      "scm/inputBox": [
+        {
+          "command": "claudeCommitMessage.generate",
+          "when": "scmProvider == git"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "claudeCommitMessage.generate",
+          "group": "navigation",
+          "when": "scmProvider == git"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "claudeCommitMessage.generate"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Claude Commit Message",
+      "properties": {
+        "claudeCommitMessage.claudePath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Chemin vers l'exécutable `claude`. Vide = détection automatique (`PATH`, `~/.local/bin/claude`, Homebrew…)."
+        },
+        "claudeCommitMessage.model": {
+          "type": "string",
+          "default": "sonnet",
+          "markdownDescription": "Modèle passé à `claude --model` (`sonnet`, `haiku`, `opus`, ou un ID complet)."
+        },
+        "claudeCommitMessage.language": {
+          "type": "string",
+          "default": "auto",
+          "markdownDescription": "Langue du message. `auto` = celle des commits récents du dépôt. Sinon une valeur libre (`english`, `français`…)."
+        },
+        "claudeCommitMessage.instructions": {
+          "type": "string",
+          "default": "",
+          "editPresentation": "multilineText",
+          "description": "Consignes supplémentaires ajoutées au prompt (langue, format, préfixe de ticket…)."
+        },
+        "claudeCommitMessage.recentCommitCount": {
+          "type": "number",
+          "default": 15,
+          "description": "Nombre de sujets de commits récents envoyés comme exemples de style."
+        },
+        "claudeCommitMessage.maxDiffChars": {
+          "type": "number",
+          "default": 60000,
+          "description": "Taille maximale du diff envoyé (tronqué au-delà)."
+        },
+        "claudeCommitMessage.contextLines": {
+          "type": "number",
+          "default": 8,
+          "description": "Lignes de contexte du diff (git diff -U<n>)."
+        },
+        "claudeCommitMessage.excludePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "pnpm-lock.yaml",
+            "package-lock.json",
+            "yarn.lock",
+            "*.lock",
+            "*.snap"
+          ],
+          "description": "Fichiers exclus du corps du diff (ils restent visibles dans le --stat)."
+        },
+        "claudeCommitMessage.fallbackToUnstaged": {
+          "type": "boolean",
+          "default": true,
+          "description": "Si rien n'est en staging, utiliser les modifications non indexées."
+        },
+        "claudeCommitMessage.timeoutSeconds": {
+          "type": "number",
+          "default": 120,
+          "description": "Délai maximal d'attente de Claude."
+        },
+        "claudeCommitMessage.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Arguments supplémentaires passés à `claude` (ex: `--effort`, `low`)."
+        }
+      }
+    }
+  }
+}
