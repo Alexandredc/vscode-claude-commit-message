@@ -40,6 +40,16 @@ Aucun outil n'est autorisé (`--disallowed-tools`), aucun MCP n'est chargé
 (`--strict-mcp-config`), aucune session n'est persistée (`--no-session-persistence`) :
 un appel isolé, ~5 s avec `sonnet`.
 
+⚠️ **Corollaire** : Claude ne peut pas ouvrir de fichier. Une consigne du type
+« regarde `CONTRIBUTING.md` » dans `instructions` reste donc sans effet. Pour lui
+donner les conventions du dépôt, lister le fichier dans `contextFiles` : l'extension
+en lit le contenu et l'injecte dans le prompt.
+
+```jsonc
+// .vscode/settings.json
+"claudeCommitMessage.contextFiles": ["CONTRIBUTING.md"]
+```
+
 ## Réglages (`claudeCommitMessage.*`)
 
 | Réglage | Défaut | Rôle |
@@ -48,6 +58,8 @@ un appel isolé, ~5 s avec `sonnet`.
 | `model` | `sonnet` | Modèle passé à `--model` (`haiku` pour plus rapide) |
 | `language` | `auto` | `auto` = langue des commits récents ; sinon `english`, `français`… |
 | `instructions` | — | Consignes libres ajoutées au prompt (langue, préfixe de ticket…) |
+| `contextFiles` | `[]` | Fichiers dont le **contenu** est injecté comme conventions du dépôt (ex. `["CONTRIBUTING.md"]`) |
+| `maxContextFileChars` | `12000` | Troncature de chaque fichier de `contextFiles` |
 | `recentCommitCount` | `15` | Nombre de sujets de commits envoyés comme exemples de style |
 | `maxDiffChars` | `60000` | Troncature du diff |
 | `contextLines` | `8` | `git diff -U<n>` |

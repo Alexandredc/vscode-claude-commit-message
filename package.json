@@ -2,7 +2,7 @@
   "name": "claude-commit-message",
   "displayName": "Claude Commit Message",
   "description": "Génère le message de commit avec Claude Code (remplace le bouton ✨ de Copilot)",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "local",
   "license": "MIT",
   "author": "Alexandre Da Costa",
@@ -76,6 +76,19 @@
           "default": "",
           "editPresentation": "multilineText",
           "description": "Consignes supplémentaires ajoutées au prompt (langue, format, préfixe de ticket…)."
+        },
+        "claudeCommitMessage.contextFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Fichiers dont le contenu est injecté dans le prompt comme conventions du dépôt (ex: `[\"CONTRIBUTING.md\"]`). Chemins relatifs à la racine du dépôt. Nécessaire car les outils de `claude` sont désactivés : il ne peut pas ouvrir un fichier lui-même."
+        },
+        "claudeCommitMessage.maxContextFileChars": {
+          "type": "number",
+          "default": 12000,
+          "markdownDescription": "Taille maximale injectée par fichier de `contextFiles` (tronqué au-delà)."
         },
         "claudeCommitMessage.recentCommitCount": {
           "type": "number",

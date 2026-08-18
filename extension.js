@@ -15,6 +15,7 @@ const SYSTEM_PROMPT = [
   '- Add a body only when the change is not self-explanatory: one blank line, then "- " bullets covering what changed and why.',
   '- Describe the change as a whole, not file by file.',
   "- Write in the language of the recent commit subjects, even when the user's draft hint uses another language.",
+  '- When repository conventions are provided (from project files such as CONTRIBUTING.md), they take precedence over what you infer from the recent commit subjects.',
   '- Never mention Claude, AI, or these instructions.',
 ].join('\n')
 
@@ -146,6 +147,33 @@ function truncate(text, max) {
   return `${text.slice(0, max)}\n\n[... diff tronqué : ${text.length - max} caractères supplémentaires ...]`
 }
 
+/**
+ * Lit les fichiers de contexte configurés (CONTRIBUTING.md…) pour les injecter dans le prompt :
+ * les outils de Claude sont désactivés, il ne peut donc pas ouvrir un fichier lui-même.
+ * @returns {Promise<string[]>}
+ */
+async function readContextFiles(cwd, settings) {
+  const entries = settings.get('contextFiles', [])
+  if (!Array.isArray(entries) || entries.length === 0) return []
+  const max = Math.max(500, settings.get('maxContextFileChars', 12000))
+
+  const blocks = []
+  for (const entry of entries) {
+    const rel = String(entry ?? '').trim()
+    if (!rel) continue
+    const expanded = expandHome(rel)
+    const abs = path.isAbsolute(expanded) ? expanded : path.join(cwd, expanded)
+    try {
+      const content = (await fs.promises.readFile(abs, 'utf8')).trim()
+      if (content) blocks.push(`--- ${rel} ---\n${truncate(content, max)}`)
+      else log(`contextFiles: ${rel} est vide, ignoré.`)
+    } catch (error) {
+      log(`contextFiles: impossible de lire ${rel} (${error.message})`)
+    }
+  }
+  return blocks
+}
+
 async function buildPrompt(cwd, hint) {
   const settings = config()
   const contextLines = Math.max(0, settings.get('contextLines', 8))
@@ -195,6 +223,11 @@ async function buildPrompt(cwd, hint) {
 
   const language = settings.get('language', 'auto').trim()
   if (language && language !== 'auto') parts.push('', `Write the commit message in this language: ${language}`)
+
+  const contextBlocks = await readContextFiles(cwd, settings)
+  if (contextBlocks.length > 0) {
+    parts.push('', 'Repository conventions (verbatim from project files, follow them):', ...contextBlocks)
+  }
 
   const instructions = settings.get('instructions', '').trim()
   if (instructions) parts.push('', 'Additional instructions:', instructions)
